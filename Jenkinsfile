@@ -21,8 +21,11 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'npm ci'
-                sh 'npm test'
+                sh '''
+                    docker run --rm \
+                    $IMAGE_NAME:$IMAGE_TAG \
+                    npm test
+                '''
             }
         }
 
@@ -37,7 +40,8 @@ pipeline {
                 ]) {
                     sh '''
                         echo "$DOCKER_TOKEN" | docker login \
-                        -u "$DOCKER_USER" --password-stdin
+                        -u "$DOCKER_USER" \
+                        --password-stdin
 
                         docker push $IMAGE_NAME:$IMAGE_TAG
                     '''
